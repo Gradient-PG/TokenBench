@@ -1,0 +1,51 @@
+name: Task
+description: A pair task (two halves, A and B)
+title: "P?: "
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences — why this task exists.
+    validations:
+      required: true
+  - type: textarea
+    id: half_a
+    attributes:
+      label: Half A — owner and deliverable
+      placeholder: "@handle — docs/spikes/local-llm.md: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: half_b
+    attributes:
+      label: Half B — owner and deliverable
+      placeholder: "@handle — docs/spikes/agent.md: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate per person (h)
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options: [easy, medium, hard]
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      placeholder: "none / #3"
+  - type: input
+    id: checkpoints
+    attributes:
+      label: Checkpoints
+      value: "Draft PR by 22.12 · Done by 05.01"

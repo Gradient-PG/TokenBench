@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Secrets
+.env
+*.key
+
+# Large run artifacts (keep only small JSON summaries in results/)
+results/**/raw/
+results/**/*.log
+*.jsonl.gz
+trajectories/
+
+# Local models / caches
+models/
+.cache/
+*.gguf
+*.safetensors
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# LaTeX build
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.pdf
