@@ -1,6 +1,6 @@
 # Local coding model with an OpenAI-compatible endpoint
 
-Task: P1 (half A) · Author: @<handle> · Last updated: 2026-12-27
+Task: P1 (half A) · Author: @FranBory · Last updated: 2026-12-27
 
 > **⚠ Timing and tokens/s measured here are unreliable.** The GPU numbers come from cards shared with
 > another user's training job (~100% utilization). The CPU numbers come from a deliberately throttled
@@ -90,24 +90,25 @@ Method:
 - Weights = size of the quantized file.
 - KV bytes per token = `full-attention layers × KV heads × head_dim × 2 (K and V) × 2 bytes (f16)`.
 - Only every 4th layer of Qwen3.5/3.6/3.8 has a growing KV cache. The other layers keep a
-  fixed-size state (≤ 0.15 GiB per slot, included in the totals).
+  fixed-size state per slot, shown in the "State" column.
 - Total = weights + KV + state + 1.5 GiB **assumed** overhead (CUDA context and compute buffers on
   both cards). One request at a time; every extra parallel slot with its own full context adds
   another KV cache.
 - Physical limit is 2 × 16.0 = 32 GiB. We plan for ≤ 14.5 GiB per card (29 GiB in total).
 
-| Model | Quant | Weights GiB | KV / token | KV 32k | KV 64k | Total 32k | Total 64k | Per card 64k |
-|---|---|---|---|---|---|---|---|---|
-| **Qwen3.8-27B** | UD-Q4_K_XL | 16.45 | 64 KiB | 2.0 | 4.0 | 20.1 | 22.1 | 11.0 |
-| | **UD-Q5_K_M** | 18.51 | 64 KiB | 2.0 | 4.0 | 22.2 | 24.2 | **12.1** |
-| | UD-Q6_K | 20.47 | 64 KiB | 2.0 | 4.0 | 24.1 | 26.1 | 13.1 |
-| **Qwen3.6-35B-A3B** (MoE) | UD-Q4_K_XL | 20.82 | 20 KiB | 0.6 | 1.3 | 23.0 | 23.6 | 11.8 |
-| | UD-Q5_K_M | 24.64 | 20 KiB | 0.6 | 1.3 | 26.8 | 27.5 | 13.7 |
-| **Devstral Small 2 24B** | Q4_K_M | 13.35 | 160 KiB | 5.0 | 10.0 | 19.9 | 24.9 | 12.4 |
-| | Q5_K_M | 15.61 | 160 KiB | 5.0 | 10.0 | 22.1 | 27.1 | 13.6 |
-| | Q6_K | 18.02 | 160 KiB | 5.0 | 10.0 | 24.5 | 29.5 | 14.8 (too tight) |
+| Model | Quant | Weights | KV / token | KV 32k | KV 64k | State | Total 32k | Total 64k | Per card 64k |
+|---|---|---|---|---|---|---|---|---|---|
+| **Qwen3.8-27B** | UD-Q4_K_XL | 16.45 | 64 KiB | 2.0 | 4.0 | 0.14 | 20.1 | 22.1 | 11.0 |
+| | **UD-Q5_K_M** | 18.51 | 64 KiB | 2.0 | 4.0 | 0.14 | 22.1 | 24.1 | **12.1** |
+| | UD-Q6_K | 20.47 | 64 KiB | 2.0 | 4.0 | 0.14 | 24.1 | 26.1 | 13.1 |
+| **Qwen3.6-35B-A3B** (MoE) | UD-Q4_K_XL | 20.82 | 20 KiB | 0.6 | 1.3 | 0.06 | 23.0 | 23.6 | 11.8 |
+| | UD-Q5_K_M | 24.64 | 20 KiB | 0.6 | 1.3 | 0.06 | 26.8 | 27.4 | 13.7 |
+| **Devstral Small 2 24B** | Q4_K_M | 13.35 | 160 KiB | 5.0 | 10.0 | 0 | 19.9 | 24.9 | 12.4 |
+| | Q5_K_M | 15.61 | 160 KiB | 5.0 | 10.0 | 0 | 22.1 | 27.1 | 13.6 |
+| | Q6_K | 18.02 | 160 KiB | 5.0 | 10.0 | 0 | 24.5 | 29.5 | 14.8 (too tight) |
 
-"Per card" assumes an even split. All rows are calculated, not measured. A q8_0 KV cache would
+All sizes are in GiB. Total = weights + KV + state + 1.5, computed from unrounded values, so adding
+the rounded columns can differ by 0.1. "Per card" assumes an even split. All rows are calculated, not measured. A q8_0 KV cache would
 roughly halve the KV columns; we do not need it, and it would add another variable to the benchmark.
 
 Why these three:
