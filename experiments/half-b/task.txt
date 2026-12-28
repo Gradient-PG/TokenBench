@@ -1,0 +1,6 @@
+Fix apply_discount in discount.py. Both inputs are non-negative integer amounts
+in cents. Subtract the discount from the price. If the result would be below
+zero, return zero.
+
+Edit only discount.py. Leave test_discount.py unchanged. Verify your fix by
+running `python -B -m pytest -q -p no:cacheprovider` in the working directory.
